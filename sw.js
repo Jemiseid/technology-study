@@ -1,6 +1,6 @@
 /* Service Worker — Offline-First PWA
    የአፕ ሼል + የውሂብ ፋይሎችን cache ያደርጋል፤ ኢንተርኔት ከሌለም አፕ ይሠራል። */
-const CACHE = 'tech-study-v2';
+const CACHE = 'tech-study-v3';
 const CORE = [
   './',
   './index.html',

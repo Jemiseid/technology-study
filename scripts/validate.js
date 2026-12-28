@@ -100,14 +100,19 @@ for (const f of DATA_FILES) if (!sw.includes(f)) fail(`sw.js does not cache ${f}
 const appJs = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf8');
 for (const marker of ['id="syncStatus"', 'id="fontDown"', 'id="fontUp"', '>A-<', '>A+<', 'data-theme="dark"',
-  'id="sideProgressPct"', 'id="sideProgressCount"', 'id="sideHomeLink"', 'data-user-initials', 'Hassen Ibrahim'])
+  'id="sideProgressPct"', 'id="sideProgressCount"', 'id="sideHomeLink"', 'data-user-initials', 'Hassen Ibrahim',
+  'id="menuBtn"', 'aria-controls="sidebar"', 'aria-expanded="true"'])
   if (!html.includes(marker)) fail(`index.html missing UI marker ${marker}`);
-for (const marker of ['የታቀዱ ምዕራፎች', 'የተዘጋጁ ምዕራፎች', 'በመጽሐፎች ፈልግ', 'የመጨረሻ ንባብ (Last read)', '✓ ተመሳስሏል (Synced)', 'Local Mode', '8 መጽሐፎች · 98 ምዕራፎች'])
+for (const marker of ['የታቀዱ ምዕራፎች', 'የተዘጋጁ ምዕራፎች', 'በመጽሐፎች ፈልግ', 'የመጨረሻ ንባብ (Last read)', '✓ ተመሳስሏል (Synced)', 'Local Mode', '8 መጽሐፎች · 98 ምዕራፎች',
+  'sidebarCollapsed', 'toggleSidebar', 'applySidebarState', 'closeSidebarFromKeyboard', 'Escape', 'matchMedia', 'savedScrollTop'])
   if (!appJs.includes(marker)) fail(`js/app.js missing UI marker ${marker}`);
 if ((appJs.match(/class="tab-btn/g) || []).length !== 2) fail('chapter tabs must be exactly Complete Notes + Chapter Exam');
 if (appJs.includes('ዋና ዋና ነጥቦች')) fail('chapter view must not contain a ዋና ዋና ነጥቦች tab/section');
 if (!css.includes('--bg:#0b1220')) fail('dark slate theme variable missing in css/style.css');
 if (!css.includes('.stats-strip')) fail('5-column stats strip CSS missing');
+if (!css.includes('.menu-btn{display:inline-flex')) fail('hamburger toggle must always be visible');
+if (!css.includes('.sidebar.collapsed')) fail('desktop collapsed sidebar CSS missing');
+if (!css.includes('body.sidebar-open-mobile')) fail('mobile sidebar backdrop/body-lock CSS missing');
 
 console.log(`\nBooks: ${books.map(b => `${b.no}:${b.id.split('_')[1]}=${b.chapters.length}`).join('  ')}`);
 console.log(`Total chapters: ${totalChapters} · Total exam questions: ${totalExams}`);
