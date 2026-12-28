@@ -21,9 +21,10 @@ served by GitHub Actions (CI) + Vercel (hosting) + optional Firebase (sync).
 
 ## ✨ Features
 
-- **Two tabs per chapter only:** `📖 ሙሉ ማብራሪያ (Complete Notes)` and `🧪 የምዕራፍ ፈተና (Chapter Exam)` — hash routes `#/read/<book>/<ch>/notes|exam`
+- **Two tabs per chapter only:** `📖 ሙሉ ማብራሪያ (Complete Notes)` and `🧪 የምዕራፍ ፈተና (Chapter Exam)` — hash routes `#/read/<book>/<ch>/notes|exam` (no extra summary tab)
 - **Exam engine:** Applied MCQs, Scenario-based, Troubleshooting, True/False and Step-Ordering questions, each with a full explanation. ≥60% completes the chapter; best score is kept.
-- **Sidebar, Search, Progress bar, Day/Night mode, Font size (U−/U/U+), Print/PDF, Copy buttons on code blocks, Bookmarks**
+- **Dark-slate app shell:** deep charcoal surfaces by default with a Light/Dark toggle; left sidebar with Reading Progress (`0/98`), Home, user profile card (initials avatar + ⚙ settings shortcut) and all 8 books with per-book `done/total · %`; topbar with Search, `A-`/`A+` font controls, Print/PDF, `✓ ተመሳስሏል (Synced)` / `Local Mode` pill and account avatar
+- **Home hero:** badge, greeting/profile card, green `ቀጥል` continue button (resumes the last-read chapter), Book 1 + book-search actions, last-read line, five-stat strip (planned/prepared/completed/bookmarks/examined) and the 8-book card grid
 - **Login/Signup:** Firebase Auth + Firestore sync when configured (`firebase-config.js`), otherwise Local Mode (progress in `localStorage`)
 - **PWA / Offline-first:** `manifest.json` + Service Worker (`sw.js`) caches the shell and all book data — works fully offline after first load
 - **Hands-on labs** in every chapter, plus the Kali Error Playbook and the 15-concept video map (Book 8)

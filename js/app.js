@@ -96,6 +96,9 @@
           var merged = defaultState();
           merged.completed = Object.assign({}, remote.completed || {}, state.completed);
           merged.readNotes = Object.assign({}, remote.readNotes || {}, state.readNotes);
+          var localLast = state.lastRead, remoteLast = remote.lastRead;
+          merged.lastRead = (!remoteLast) ? localLast :
+            (!localLast || (Date.parse(remoteLast.at || '') || 0) >= (Date.parse(localLast.at || '') || 0)) ? remoteLast : localLast;
           merged.bookmarks = Array.from(new Set([].concat(remote.bookmarks || [], state.bookmarks)));
           merged.scores = {};
           var keys = new Set(Object.keys(remote.scores || {}).concat(Object.keys(state.scores)));
@@ -154,7 +157,8 @@
     $('fontDown').addEventListener('click', function () {
       settings.fontLevel = Math.max(0, settings.fontLevel - 1); saveSettings(settings); applyFont();
     });
-    $('fontReset').addEventListener('click', function () {
+    var fontReset = $('fontReset');
+    if (fontReset) fontReset.addEventListener('click', function () {
       settings.fontLevel = 1; saveSettings(settings); applyFont();
     });
     $('fontUp').addEventListener('click', function () {
@@ -176,30 +180,114 @@
   }
   function openSidebar() { $('sidebar').classList.add('open'); $('overlay').hidden = false; }
   function closeSidebar() { $('sidebar').classList.remove('open'); $('overlay').hidden = true; }
-  function updateAccountBtn() {
-    var b = $('accountBtn');
-    if (!b) return;
-    var localUser = null;
-    try { localUser = JSON.parse(localStorage.getItem(LOCAL_USER_KEY)); } catch (e) {}
-    b.textContent = (fb.user || localUser) ? '👤✓' : '👤';
+  function getLocalUserSafe() {
+    try { return JSON.parse(localStorage.getItem(LOCAL_USER_KEY)); } catch (e) { return null; }
   }
+  function displayNameFromEmail(email) {
+    var local = String(email || '').split('@')[0].replace(/[._-]+/g, ' ').trim();
+    return local ? local.replace(/\b\w/g, function (c) { return c.toUpperCase(); }) : '';
+  }
+  function currentUserProfile() {
+    var name = '', email = '', meta = 'Local Mode';
+    if (fb.user) {
+      email = fb.user.email || '';
+      name = fb.user.displayName || '';
+      meta = '✓ ተመሳስሏል (Synced)';
+    } else {
+      var lu = getLocalUserSafe();
+      if (lu) { email = lu.email || ''; name = lu.name || ''; }
+    }
+    if (!name && email) name = displayNameFromEmail(email);
+    if (!name) name = 'Hassen Ibrahim';
+    var clean = name.replace(/\s+/g, ' ').trim() || 'Hassen Ibrahim';
+    var parts = clean.split(' ').filter(Boolean);
+    var initials = parts.length >= 2 ? (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)) : (parts[0] || 'HI').slice(0, 2);
+    if (email && !fb.user) meta = email;
+    return { name: clean, email: email, initials: (initials || 'HI').toUpperCase(), meta: meta };
+  }
+  function setTextByAttr(attr, value) {
+    var nodes = document.querySelectorAll('[data-' + attr + ']');
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = value;
+  }
+  function updateSyncStatus() {
+    var el = $('syncStatus');
+    if (!el) return;
+    el.textContent = fb.user ? '✓ ተመሳስሏል (Synced)' : 'Local Mode';
+    el.title = cloudSyncStatusText();
+  }
+  function updateUserChrome() {
+    var p = currentUserProfile();
+    setTextByAttr('user-initials', p.initials);
+    setTextByAttr('user-name', p.name);
+    var meta = $('sideUserMeta');
+    if (meta) meta.textContent = p.meta;
+    var acct = $('accountBtn');
+    if (acct) {
+      acct.title = p.name + ' — አካውንት (Account)';
+      acct.setAttribute('aria-label', p.name + ' — አካውንት (Account)');
+    }
+    updateSyncStatus();
+  }
+  function updateAccountBtn() { updateUserChrome(); }
 
   /* ---------------- Progress ---------------- */
   function totalChapters() { return BOOKS.reduce(function (n, b) { return n + b.chapters.length; }, 0); }
-  function completedCount() { return Object.keys(state.completed).filter(function (k) { return state.completed[k]; }).length; }
+  function completedCount() {
+    return BOOKS.reduce(function (n, b) { return n + bookDoneCount(b); }, 0);
+  }
+  function bookDoneCount(book) {
+    return book.chapters.filter(function (c) { return state.completed[keyOf(book.id, c.id)]; }).length;
+  }
   function bookPct(book) {
     if (!book.chapters.length) return 0;
-    var done = book.chapters.filter(function (c) { return state.completed[keyOf(book.id, c.id)]; }).length;
-    return Math.round(done / book.chapters.length * 100);
+    return Math.round(bookDoneCount(book) / book.chapters.length * 100);
   }
   function overallPct() { var t = totalChapters(); return t ? Math.round(completedCount() / t * 100) : 0; }
   function setProgress(pct) { $('progressBar').style.width = Math.max(0, Math.min(100, pct)) + '%'; }
+  function displayBookTitle(book) {
+    var am = (book && book.am) || '';
+    var suffix = ' (' + ((book && book.en) || '') + ')';
+    return (suffix.length > 3 && am.slice(-suffix.length) === suffix) ? am.slice(0, -suffix.length) : am;
+  }
+  function getLastRead() {
+    var lr = state.lastRead;
+    if (!lr) return null;
+    var book = findBook(lr.bookId);
+    var ch = findChapter(book, lr.chId);
+    if (!book || !ch) return null;
+    return { book: book, ch: ch, tab: lr.tab === 'exam' ? 'exam' : 'notes' };
+  }
+  function rememberLastRead(book, ch, tab) {
+    state.lastRead = {
+      bookId: book.id, chId: ch.id,
+      tab: tab === 'exam' ? 'exam' : 'notes',
+      at: new Date().toISOString()
+    };
+    saveState();
+  }
+  function updateSidebarChrome() {
+    var pctEl = $('sideProgressPct'), fillEl = $('sideProgressFill'), countEl = $('sideProgressCount');
+    var pct = overallPct(), done = completedCount(), total = totalChapters();
+    if (pctEl) pctEl.textContent = pct + '%';
+    if (fillEl) fillEl.style.width = pct + '%';
+    if (countEl) countEl.textContent = done + '/' + total;
+    var home = $('sideHomeLink');
+    if (home) {
+      var hash = location.hash || '#/home';
+      var isHome = hash === '#/home' || hash === '#/' || hash === '#';
+      if (isHome) home.classList.add('active'); else home.classList.remove('active');
+    }
+    updateUserChrome();
+  }
 
   /* ---------------- Sidebar ---------------- */
   function buildSidebar(activeBookId, activeChId) {
+    updateSidebarChrome();
     var nav = $('sidebarNav');
     nav.innerHTML = BOOKS.map(function (book) {
       var open = book.id === activeBookId;
+      var doneCount = bookDoneCount(book);
+      var pct = bookPct(book);
       var links = book.chapters.map(function (ch, i) {
         var k = keyOf(book.id, ch.id);
         var done = state.completed[k] ? ' <span class="done">✓</span>' : '';
@@ -209,14 +297,22 @@
           (i + 1) + '. ' + esc(ch.am) + done + bm + '</a>';
       }).join('');
       return '<div class="side-book">' +
-        '<button class="side-book-btn" data-book="' + book.id + '">' + book.emoji + ' ' + esc(book.am) +
-        ' <span class="pct">' + bookPct(book) + '%</span></button>' +
+        '<button class="side-book-btn" data-book="' + book.id + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        '<span class="side-book-emoji">' + book.emoji + '</span>' +
+        '<span class="side-book-copy"><strong>' + esc(displayBookTitle(book)) + '</strong>' +
+        '<small>' + doneCount + '/' + book.chapters.length + ' · ' + pct + '%</small></span>' +
+        '<span class="side-book-pct">' + pct + '%</span>' +
+        '<span class="side-mini-bar"><div style="width:' + pct + '%"></div></span>' +
+        '</button>' +
         '<div class="side-chapters" id="side-' + book.id + '"' + (open ? '' : ' hidden') + '>' + links + '</div></div>';
     }).join('');
     nav.querySelectorAll('.side-book-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var el = $('side-' + btn.getAttribute('data-book'));
-        if (el) el.hidden = !el.hidden;
+        if (el) {
+          el.hidden = !el.hidden;
+          btn.setAttribute('aria-expanded', el.hidden ? 'false' : 'true');
+        }
       });
     });
   }
@@ -288,8 +384,8 @@
   }
   function tabsHtml(book, ch, active) {
     return '<div class="tabs" role="tablist">' +
-      '<a class="tab-btn' + (active === 'notes' ? ' active' : '') + '" href="#/read/' + book.id + '/' + ch.id + '/notes">📖 ሙሉ ማብራሪያ (Complete Notes)</a>' +
-      '<a class="tab-btn' + (active === 'exam' ? ' active' : '') + '" href="#/read/' + book.id + '/' + ch.id + '/exam">🧪 የምዕራፍ ፈተና (Chapter Exam)</a>' +
+      '<a class="tab-btn' + (active === 'notes' ? ' active' : '') + '" role="tab" aria-selected="' + (active === 'notes' ? 'true' : 'false') + '" href="#/read/' + book.id + '/' + ch.id + '/notes">📖 ሙሉ ማብራሪያ (Complete Notes)</a>' +
+      '<a class="tab-btn' + (active === 'exam' ? ' active' : '') + '" role="tab" aria-selected="' + (active === 'exam' ? 'true' : 'false') + '" href="#/read/' + book.id + '/' + ch.id + '/exam">🧪 የምዕራፍ ፈተና (Chapter Exam)</a>' +
       '</div>';
   }
   function chapterNavHtml(book, ch) {
@@ -306,45 +402,69 @@
   function viewHome() {
     setProgress(overallPct());
     var total = totalChapters();
+    var profile = currentUserProfile();
+    var last = getLastRead();
+    var firstBook = BOOKS[0];
+    var firstChapter = firstBook.chapters[0];
+    var continueBook = last ? last.book : firstBook;
+    var continueChapter = last ? last.ch : firstChapter;
+    var continueTab = last ? last.tab : 'notes';
+    var continueHref = '#/read/' + continueBook.id + '/' + continueChapter.id + '/' + continueTab;
+    var lastHtml = last ?
+      '<div class="last-read-line"><span>⏱️ <strong>የመጨረሻ ንባብ (Last read):</strong> ' +
+      esc(last.book.emoji + ' ' + displayBookTitle(last.book) + ' · ' + last.ch.am) +
+      '</span><a href="' + continueHref + '">ቀጥልበት (Continue) →</a></div>' :
+      '<div class="last-read-line"><span>⏱️ <strong>የመጨረሻ ንባብ (Last read):</strong> አስራ ገብተሃል — መጽሐፍ 1 ምዕራፍ 1 ጀምር (Start Book 1, Chapter 1)</span></div>';
     var cards = BOOKS.map(function (book) {
-      var done = book.chapters.filter(function (c) { return state.completed[keyOf(book.id, c.id)]; }).length;
+      var done = bookDoneCount(book);
+      var pct = bookPct(book);
       return '<a class="book-card" href="#/book/' + book.id + '">' +
         '<div class="emoji">' + book.emoji + '</div>' +
-        '<h3>' + esc(book.am) + '</h3><span class="en">(' + esc(book.en) + ')</span>' +
+        '<h3>' + esc(displayBookTitle(book)) + '</h3><span class="en">(' + esc(book.en) + ')</span>' +
         '<p>' + esc(book.subAm || '') + '</p>' +
-        '<div class="bar"><div style="width:' + bookPct(book) + '%"></div></div>' +
-        '<p class="muted">' + done + '/' + book.chapters.length + ' ምዕራፎች (Chapters) · ' + bookPct(book) + '%</p></a>';
+        '<div class="bar"><div style="width:' + pct + '%"></div></div>' +
+        '<p class="book-card-meta"><span>' + done + '/' + book.chapters.length + ' ምዕራፎች (Chapters) · ' + pct + '%</span><strong>ክፈት (Open) →</strong></p></a>';
     }).join('');
     $('app').innerHTML =
       '<section class="card hero">' +
-      '<div style="font-size:2.2rem">📚</div>' +
+      '<div class="hero-top">' +
+      '<span class="hero-badge">📚 8 መጽሐፎች · 98 ምዕራፎች · ከዜሮ እስከ ሊያር</span>' +
+      '<div class="greeting-card">' +
+      '<span class="greeting-avatar" data-user-initials>' + esc(profile.initials) + '</span>' +
+      '<span class="greeting-copy"><strong>ሰላም! <span data-user-name>' + esc(profile.name) + '</span></strong><small>ዛሬ መማር ጀምር (Start learning today)</small></span>' +
+      '<a class="btn ghost" href="#/account">መገለጫ (Profile)</a>' +
+      '</div></div>' +
+      '<div class="hero-copy">' +
       '<h1>ቴክኖሎጂ ስተዲ (Technology Study)</h1>' +
       '<p>ከፍጹም ዜሮ ጀምሮ እስከ ሲኒየር (Zero to Senior) ደረጃ የሚያደርሱ <b>8 ሙሉ መጽሐፎች</b> በአማርኛ። ' +
       'እያንዳንዱ ምዕራፍ ሁለት አማራጮች ብቻ አሉት፦ <b>1) ሙሉ ማብራሪያ (Complete Notes)</b> እና <b>2) የምዕራፍ ፈተና (Chapter Exam)</b>።</p>' +
-      '<div class="btn-row" style="justify-content:center">' +
-      '<a class="btn" href="#/read/' + BOOKS[0].id + '/' + BOOKS[0].chapters[0].id + '/notes">▶️ መማር ጀምር (Start Learning)</a>' +
-      '<a class="btn secondary" href="#/book/' + BOOKS[0].id + '">📖 መጽሐፍ 1 ክፈት (Open Book 1)</a>' +
-      '<a class="btn ghost" href="#/account">👤 አካውንት (Account)</a></div>' +
-      '<div class="stats">' +
-      '<div class="stat"><b>' + total + '</b>ምዕራፎች (Chapters)</div>' +
-      '<div class="stat"><b>' + completedCount() + '</b>የተጠናቀቁ (Completed)</div>' +
-      '<div class="stat"><b>' + state.bookmarks.length + '</b>ዕልባቶች (Bookmarks)</div>' +
-      '<div class="stat"><b>' + Object.keys(state.scores).length + '</b>የተፈተኑ (Exams Taken)</div>' +
-      '<div class="stat"><b>' + overallPct() + '%</b>አጠቃላይ ሂደት (Overall)</div>' +
-      '</div></section>' +
-      '<h2>📖 8ቱ መጽሐፎች (The 8 Books)</h2><div class="grid">' + cards + '</div>' +
-      '<div class="card" style="margin-top:1.4rem"><h2 style="margin-top:.3rem">🧭 እንዴት እንደሚጠቀሙ (How to Use)</h2>' +
-      '<ol>' +
-      '<li><b>በቅደም ተከተል አንብብ።</b> በማውጫ (Sidebar) ውስጥ ያለውን መጽሐፍ ምረጥ፤ ምዕራፉን ክፈት፤ «ሙሉ ማብራሪያ (Complete Notes)» አንብብ።</li>' +
-      '<li><b>ኮድ ቅዳ።</b> በኮድ ላይ «ኮፒ (Copy)» ቁልፍ ተጫንና በቀጥታ ተጠቀም።</li>' +
-      '<li><b>ላብራቶሪ ሥራ አድርግ።</b> በሙሉ ማብራሪያው ውስጥ ያለውን የተግባር ላብራቶሪ (Hands-On Lab) በራስህ ሞክር።</li>' +
-      '<li><b>ፈተና ውሰድ።</b> የምዕራፍ ፈተና (Chapter Exam) ውስጥ Scenario-based / Troubleshooting፣ Step Ordering እና Applied Multiple Choice ጥያቄዎች ከሙሉ ማብራሪያ (Explanation) ጋር አሉ።</li>' +
-      '<li><b>ሂደትህ ይቀመጣል።</b> «አንብቤ ጨርሻለሁ (Mark as Complete)»، ዕልባት (Bookmark) እና ውጤቶች በአካውንትህ ስር ይቀመጣሉ፤ አካውንት ሳይኖርህም በዚህ መሣሪያ ላይ እንደ እንግዳ (Guest) ይቀመጣሉ።</li>' +
-      '<li><b>Offline ይሠራል።</b> ይህ ዌብ አፕ (Web App) PWA ነው፤ እንደ አፕ (Install) አድርገህ ያለ ኢንተርኔትም መጠቀም ትችላለህ።</li>' +
-      '</ol></div>';
+      '</div>' +
+      '<div class="hero-actions">' +
+      '<a class="btn success" href="' + continueHref + '">ቀጥል (Continue) →</a>' +
+      '<a class="btn secondary" href="#/book/' + firstBook.id + '">📖 መጽሐፍ 1 ክፈት</a>' +
+      '<button id="homeSearchBooks" class="btn ghost" type="button">🔍 በመጽሐፎች ፈልግ</button>' +
+      '</div>' +
+      lastHtml +
+      '</section>' +
+      '<div class="stats-strip" aria-label="የስታቲስቲክስ አጠቃላይ እይታ (Statistics Overview)">' +
+      '<div class="stat"><b>' + total + '</b><span>የታቀዱ ምዕራፎች (Planned Chapters)</span></div>' +
+      '<div class="stat"><b>' + total + '</b><span>የተዘጋጁ ምዕራፎች (Prepared Chapters)</span></div>' +
+      '<div class="stat"><b>' + completedCount() + '</b><span>የተጠናቀቁ (Completed)</span></div>' +
+      '<div class="stat"><b>' + state.bookmarks.length + '</b><span>ዕልባቶች (Bookmarks)</span></div>' +
+      '<div class="stat"><b>' + Object.keys(state.scores).length + '</b><span>የተፈተኑ ምዕራፎች (Examined Chapters)</span></div>' +
+      '</div>' +
+      '<div class="books-heading"><h2 style="margin:0">📖 8ቱ መጽሐፎች (The 8 Books)</h2></div>' +
+      '<div class="grid" id="booksGrid">' + cards + '</div>';
     buildSidebar(null, null);
+    updateUserChrome();
+    var searchBtn = $('homeSearchBooks');
+    if (searchBtn) searchBtn.addEventListener('click', function () {
+      var input = $('searchInput');
+      if (input) { input.focus(); input.select(); }
+      var grid = $('booksGrid');
+      if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
-
   function viewBook(bookId) {
     var book = findBook(bookId);
     if (!book) { location.hash = '#/home'; return; }
@@ -386,6 +506,7 @@
     var ch = findChapter(book, chId);
     if (!book || !ch) { location.hash = '#/home'; return; }
     activeTab = tab === 'exam' ? 'exam' : 'notes';
+    rememberLastRead(book, ch, activeTab);
     buildSidebar(book.id, ch.id);
     var k = keyOf(book.id, ch.id);
     var isBm = state.bookmarks.indexOf(k) >= 0;

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="am" data-theme="light">
+<html lang="am" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ቴክኖሎጂ ስተዲ (Technology Study) — ከዜሮ እስከ ሲኒየር</title>
 <meta name="description" content="8 ሙሉ የቴክኖሎጂ መጽሐፎች በአማርኛ — ከዜሮ እስከ ሲኒየር። ሙሉ ማብራሪያ እና የምዕራፍ ፈተና።">
-<meta name="theme-color" content="#1a73e8">
+<meta name="theme-color" content="#0b1220">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -13,29 +13,58 @@
 </head>
 <body>
 <header class="topbar">
-  <button id="menuBtn" class="icon-btn" aria-label="ማውጫ (Menu)">☰</button>
+  <button id="menuBtn" class="icon-btn menu-btn" aria-label="ማውጫ (Menu)">☰</button>
   <a class="brand" href="#/home">📚 ቴክኖሎጂ ስተዲ <span>(Technology Study)</span></a>
   <div class="search-box">
-    <input id="searchInput" type="search" placeholder="ፈልግ (Search)… ምዕራፍ፣ ትዕዛዝ፣ ቃል" autocomplete="off">
+    <span class="search-icon" aria-hidden="true">🔍</span>
+    <input id="searchInput" type="search" placeholder="ፈልግ (Search)… ምዕራፍ፣ ትዕዛዝ፣ ቃል" autocomplete="off" aria-label="ፈልግ (Search)">
     <div id="searchResults" class="search-results" hidden></div>
   </div>
   <div class="top-actions">
-    <button id="fontDown" class="icon-btn" title="አነስተኛ ፊደል (Smaller font)">U−</button>
-    <button id="fontReset" class="icon-btn" title="መካከለኛ ፊደል (Normal font)">U</button>
-    <button id="fontUp" class="icon-btn" title="ትልቅ ፊደል (Larger font)">U+</button>
-    <button id="themeBtn" class="icon-btn" title="ቀን/ሌሊት (Day/Night)">🌙</button>
-    <button id="printBtn" class="icon-btn" title="አትም / PDF (Print)">🖨️</button>
-    <a id="accountBtn" class="icon-btn" href="#/account" title="አካውንት (Account)">👤</a>
+    <div class="font-control" role="group" aria-label="የፊደል መጠን (Font size)">
+      <button id="fontDown" class="font-btn" title="አነስተኛ ፊደል (Smaller font)" aria-label="አነስተኛ ፊደል (Smaller font)">A-</button>
+      <button id="fontUp" class="font-btn" title="ትልቅ ፊደል (Larger font)" aria-label="ትልቅ ፊደል (Larger font)">A+</button>
+    </div>
+    <button id="themeBtn" class="icon-btn" title="ብርሃን / ጨለማ (Light / Dark)" aria-label="ብርሃን / ጨለማ (Light / Dark)">☀️</button>
+    <button id="printBtn" class="icon-btn" title="አትም / PDF (Print)" aria-label="አትም / PDF (Print)">🖨️</button>
+    <span id="syncStatus" class="sync-pill" title="የማመሳሰል ሁኔታ (Sync status)">Local Mode</span>
+    <a id="accountBtn" class="account-avatar" href="#/account" title="አካውንት / መገለጫ (Account / Profile)" aria-label="አካውንት (Account)"><span data-user-initials>HI</span></a>
   </div>
+  <div class="progress-wrap" aria-hidden="true"><div id="progressBar" class="progress-bar"></div></div>
 </header>
-<div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
 <div class="layout">
-  <aside id="sidebar" class="sidebar">
+  <aside id="sidebar" class="sidebar" aria-label="ማውጫ (Sidebar)">
     <div class="sidebar-head">
-      <strong>ማውጫ (Sidebar)</strong>
+      <a class="sidebar-brand" href="#/home">📚 <span>ቴክኖሎጂ ስተዲ</span></a>
       <button id="closeSidebar" class="icon-btn" aria-label="ዝጋ (Close)">✕</button>
     </div>
-    <nav id="sidebarNav"></nav>
+
+    <section class="side-progress-card" aria-label="የንባብ እድገት (Reading Progress)">
+      <div class="side-progress-top">
+        <span>የንባብ እድገት (Reading Progress)</span>
+        <strong id="sideProgressPct">0%</strong>
+      </div>
+      <div class="bar side-progress-bar"><div id="sideProgressFill" style="width:0%"></div></div>
+      <p><span id="sideProgressCount">0/98</span> ምዕራፎች (Chapters)</p>
+    </section>
+
+    <nav class="side-primary" aria-label="ዋና ማውጫ (Primary)">
+      <a id="sideHomeLink" class="side-home-link" href="#/home">🏠 መነሻ (Home)</a>
+    </nav>
+
+    <section class="profile-card" aria-label="የተጠቃሚ መገለጫ (User Profile)">
+      <a class="profile-main" href="#/account">
+        <span class="profile-avatar" data-user-initials>HI</span>
+        <span class="profile-copy">
+          <strong data-user-name>Hassen Ibrahim</strong>
+          <small id="sideUserMeta">Local Mode</small>
+        </span>
+      </a>
+      <a class="profile-settings" href="#/account" title="መቼቶች (Settings)" aria-label="መቼቶች (Settings)">⚙</a>
+    </section>
+
+    <div class="side-section-title">መጽሐፎች (Books)</div>
+    <nav id="sidebarNav" class="sidebar-nav"></nav>
   </aside>
   <div id="overlay" class="overlay" hidden></div>
   <main id="app" class="main"></main>
