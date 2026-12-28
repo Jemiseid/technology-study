@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="am" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ቴክኖሎጂ ስተዲ (Technology Study) — ከዜሮ እስከ ሲኒየር</title>
+<meta name="description" content="8 ሙሉ የቴክኖሎጂ መጽሐፎች በአማርኛ — ከዜሮ እስከ ሲኒየር። ሙሉ ማብራሪያ እና የምዕራፍ ፈተና።">
+<meta name="theme-color" content="#1a73e8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="menuBtn" class="icon-btn" aria-label="ማውጫ (Menu)">☰</button>
+  <a class="brand" href="#/home">📚 ቴክኖሎጂ ስተዲ <span>(Technology Study)</span></a>
+  <div class="search-box">
+    <input id="searchInput" type="search" placeholder="ፈልግ (Search)… ምዕራፍ፣ ትዕዛዝ፣ ቃል" autocomplete="off">
+    <div id="searchResults" class="search-results" hidden></div>
+  </div>
+  <div class="top-actions">
+    <button id="fontDown" class="icon-btn" title="አነስተኛ ፊደል (Smaller font)">U−</button>
+    <button id="fontReset" class="icon-btn" title="መካከለኛ ፊደል (Normal font)">U</button>
+    <button id="fontUp" class="icon-btn" title="ትልቅ ፊደል (Larger font)">U+</button>
+    <button id="themeBtn" class="icon-btn" title="ቀን/ሌሊት (Day/Night)">🌙</button>
+    <button id="printBtn" class="icon-btn" title="አትም / PDF (Print)">🖨️</button>
+    <a id="accountBtn" class="icon-btn" href="#/account" title="አካውንት (Account)">👤</a>
+  </div>
+</header>
+<div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
+<div class="layout">
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-head">
+      <strong>ማውጫ (Sidebar)</strong>
+      <button id="closeSidebar" class="icon-btn" aria-label="ዝጋ (Close)">✕</button>
+    </div>
+    <nav id="sidebarNav"></nav>
+  </aside>
+  <div id="overlay" class="overlay" hidden></div>
+  <main id="app" class="main"></main>
+</div>
+<footer class="footer">
+  <p>ቴክኖሎጂ ስተዲ (Technology Study) · 8 መጽሐፎች · ከዜሮ እስከ ሲኒየር · <span id="year"></span></p>
+  <p class="footer-note">የደህንነት ሙከራ ትምህርት በፈቃድ የተፈቀደ ላብራቶሪዎች ውስጥ ብቻ ይደረጋል (Authorized labs only)።</p>
+</footer>
+<script src="firebase-config.js"></script>
+<script src="js/data-kali.js"></script>
+<script src="js/data-web.js"></script>
+<script src="js/data-android.js"></script>
+<script src="js/data-gemini.js"></script>
+<script src="js/data-docs.js"></script>
+<script src="js/data-sheets.js"></script>
+<script src="js/data-drive.js"></script>
+<script src="js/data-antigravity.js"></script>
+<script src="js/app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function (e) { console.warn('SW failed', e); });
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "ቴክኖሎጂ ስተዲ (Technology Study)",
+  "short_name": "Tech Study",
+  "description": "8 ሙሉ የቴክኖሎጂ መጽሐፎች በአማርኛ — ከዜሮ እስከ ሲኒየር።",
+  "start_url": "./index.html#/home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#1a73e8",
+  "lang": "am",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
