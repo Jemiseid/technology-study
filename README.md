@@ -41,6 +41,8 @@ python3 -m http.server 8000
 
 This repo is a static site — deploy it on Vercel with **Framework Preset: Other**,
 **Build Command: (none)**, **Output Directory: `.`** (repo root). `index.html` is the entry point.
+The included `vercel.json` encodes exactly this (no build, no install, output = repo root),
+so importing the repo on Vercel deploys as-is. Live: https://technology-study.vercel.app
 
 ## 🔥 Firebase (optional Cloud Sync)
 

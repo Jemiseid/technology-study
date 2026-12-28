@@ -108,10 +108,10 @@ symptom="«በ <code>debug</code> (Debug) ስሪቱ (Version) ይሠራል (Work
 
 dict(am="Google Play ላይ ማተም (Publishing) እና ሲኒየር ምርመራ", en="Publishing to Google Play and Senior Troubleshooting", min=60,
 terms=[
-["የጨዋታ ኤክስፖርት","Play Console (Publish)","አፕሊኬሽኑን (Application) በ <code>Google Play</code> (Google Play) ላይ ለመጫን (Uploading) የሚያገለግል የድር ጣቢያ (Website)፦ የ <code>AAB</code> (Aab) መጫን፤ የዋጋ አቅርቦት (Pricing)፤ የገጽታ መግለጫ (Listing)።"],
+["ፕሌይ ኮንሶል","Play Console (Publish)","አፕሊኬሽኑን (Application) በ <code>Google Play</code> (Google Play) ላይ ለመጫን (Uploading) የሚያገለግል የድር ጣቢያ (Website)፦ የ <code>AAB</code> (Aab) መጫን፤ የዋጋ አቅርቦት (Pricing)፤ የገጽታ መግለጫ (Listing)።"],
 ["ዝግጁ ምርመራ","Closed Testing (Internal/Closed)","ለ <code>internal</code> (Internal) እና <code>closed</code> (Closed) ቡድኖች (Groups) ፈጣን ሙከራ (Fast Testing)፦ በ <code>Play Console</code> (Play Console) ውስጥ የ <code>Testing</code> (Testing) ትር (Tab)።"],
 ["ደረጃ ልቀት","Staged Rollout","አፕሊኬሽኑን (Application) በ <b>ደረጃ (Gradually)</b> ለተጠቃሚዎች (Users) ማሰራጨት (Releasing)፦ 10\% → 50\% → 100\% ከሆነ (If) ስህተት (Error) ሲኖር (If) ቆም (Stop)።"],
-["የግልጽነት መመሪያ","Privacy Policy","የተጠቃሚ ውሂብን (User Data) እንዴት እንደሚጠቀምበት (How Used) የሚገልጽ (Declares) ደሴት (Document)፦ <code>Google Play</code> (Google Play) ያስፈልገዋል (Requires)።"]],
+["የግልጽነት መመሪያ","Privacy Policy","የተጠቃሚ ውሂብን (User Data) እንዴት እንደሚጠቀምበት (How Used) የሚገልጽ (Declares) ሰነድ (Document)፦ <code>Google Play</code> (Google Play) ያስፈልገዋል (Requires)።"]],
 flow=[
 "በመጀመሪያ በ <code>Google Play Console</code> (Google Play Console) ውስጥ አፕሊኬሽኑን (Application) ፍጠር (Create)፤ <code>applicationId</code> (Applicationid)ን አረጋግጥ (Check)፤ <code>versionCode</code> (Versioncode)ን ጨምር (Increment)።",
 "ከዚያ የተፈረመውን <code>AAB</code> (Aab) ፋይልን (Signed File) ጫን (Upload)፤ የ <code>release notes</code> (Release Notes) ጥቃቅን ማሻሻያዎችን (Small Improvements) ጻፍ (Write)።",
