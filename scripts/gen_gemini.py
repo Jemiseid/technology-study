@@ -24,7 +24,7 @@ code="ሞዴል ማወዳደሪያ (Model Comparison) ምሳሌ:\nፕሮምፕ�
 warn="<b>ምንም ሞዴል (No Model)</b> ፍጹም (Perfect) አይደለም (Is Not)። <code>Pro</code> (Pro)ን ለቀላል ጥያቄዎች (Simple Questions) መጠቀም (Using) ጊዜ (Time) እና ሚና (Quota)ን ያባክናል (Wastes)፤ <code>Flash</code> (Flash)ን ለአስቸጋሪ (Hard) ሥራዎች (Tasks) ቢጠቀሙ (If Used) ጥራቱ (Quality) ሊቀንስ ይችላል (May Drop)። ውጤቱን (Result) ሁል ጊዜ (Always) አረጋግጥ (Verify)።",
 symptom="«አንድን ፕሮምፕት (Prompt) በFlash (Flash) እና በPro (Pro) ስሞክር (When Trying) በጣም የተለያዩ (Very Different) መልሶች (Answers) አገኘሁ (Got)»።"),
 dict(am="ፕሮምፕት መሰረታዊ — ግልጽ መግለጫ (Prompt Basics)",en="Prompt Basics — Clear Instructions",min=45,
-terms=[["ኘሮምፕት","Prompt (Instruction)","ወደ AI (AI) የሚላከው መልእክት (Message)፦ ግልጽ (Clear)፤ የተወሰነ (Specific)፤ እና በዓላማ (Purposeful) መሆን አለበት (Should Be)።"],
+terms=[["ፕሮምፕት","Prompt (Instruction)","ወደ AI (AI) የሚላከው መልእክት (Message)፦ ግልጽ (Clear)፤ የተወሰነ (Specific)፤ እና በዓላማ (Purposeful) መሆን አለበት (Should Be)።"],
 ["ሚና","Role (Persona)","AI (AI) እንዲጫወት (To Play) የሚጠየቅበት ሚና (Role)፦ «አንተ መምህር ነህ (You Are a Teacher)፤ ጀማሪዎችን አስተምር (Teach Beginners)።»"],
 ["ቅርጽ","Format (Output Format)","የመልሱ ቅርጽ (Answer Format)፦ ዝርዝር (List)፤ ሰንጠረዥ (Table)፤ አንቀጾች (Paragraphs)፤ ኮድ (Code)።"],
 ["ምሳሌ","Example (Few-Shot)","ለ AI (AI) የሚሰጥ የቤተ-ምሳሌ (Example) ጥያቄ እና መልስ (Question and Answer)፦ AI (AI) ቅርጹን (Format) እንዲከተል (To Follow) ይረዳል (Helps)።"]],
