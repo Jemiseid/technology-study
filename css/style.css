@@ -37,7 +37,7 @@ input,select,textarea{font-family:inherit;font-size:1rem}
   min-height:var(--topbar-h);background:color-mix(in srgb, var(--card) 92%, transparent);
   backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:.55rem .95rem;
   box-shadow:0 1px 0 rgba(255,255,255,.03), 0 8px 24px rgba(2,8,23,.08)}
-.menu-btn{display:none}
+.menu-btn{display:inline-flex;flex:0 0 auto;font-size:1.18rem;font-weight:850;line-height:1}
 .brand{font-weight:850;font-size:1.02rem;color:var(--text);white-space:nowrap;letter-spacing:.01em}
 .brand span{color:var(--brand);font-weight:650;font-size:.84em}
 .brand:hover{text-decoration:none}
@@ -77,7 +77,11 @@ a.icon-btn:hover{text-decoration:none}
 .sidebar{width:var(--sidebar-w);flex:0 0 var(--sidebar-w);position:sticky;top:calc(var(--topbar-h) + 14px);
   height:calc(100vh - var(--topbar-h) - 28px);overflow-y:auto;background:color-mix(in srgb, var(--card) 88%, transparent);
   border:1px solid var(--line);border-radius:18px;margin:.9rem 0 .9rem .9rem;padding:.9rem .75rem 1.4rem;
-  box-shadow:var(--shadow-sm);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+  box-shadow:var(--shadow-sm);scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+  transition:margin-left .28s ease, transform .28s ease, opacity .22s ease, visibility 0s linear 0s}
+.sidebar.collapsed{margin-left:calc(-1 * (var(--sidebar-w) + .9rem));opacity:0;visibility:hidden;pointer-events:none;
+  transition:margin-left .28s ease, transform .28s ease, opacity .22s ease, visibility 0s linear .28s}
+body.sidebar-open-mobile{overflow:hidden}
 .sidebar::-webkit-scrollbar{width:6px}
 .sidebar::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
 .sidebar-head{display:flex;justify-content:space-between;align-items:center;padding:.15rem .35rem .75rem}
@@ -282,6 +286,7 @@ code{font-family:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace}
   .sidebar{position:fixed;left:.7rem;top:.7rem;height:calc(100vh - 1.4rem);z-index:110;transform:translateX(-110%);
     transition:transform .25s;box-shadow:var(--shadow);margin:0}
   .sidebar.open{transform:translateX(0)}
+  .sidebar.collapsed{margin-left:0;opacity:1;visibility:visible;pointer-events:auto}
   #closeSidebar{display:inline-flex}
   .menu-btn{display:inline-flex}
   .overlay{display:block;position:fixed;inset:0;background:rgba(2,8,23,.55);z-index:100}

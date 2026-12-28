@@ -24,6 +24,7 @@ served by GitHub Actions (CI) + Vercel (hosting) + optional Firebase (sync).
 - **Two tabs per chapter only:** `📖 ሙሉ ማብራሪያ (Complete Notes)` and `🧪 የምዕራፍ ፈተና (Chapter Exam)` — hash routes `#/read/<book>/<ch>/notes|exam` (no extra summary tab)
 - **Exam engine:** Applied MCQs, Scenario-based, Troubleshooting, True/False and Step-Ordering questions, each with a full explanation. ≥60% completes the chapter; best score is kept.
 - **Dark-slate app shell:** deep charcoal surfaces by default with a Light/Dark toggle; left sidebar with Reading Progress (`0/98`), Home, user profile card (initials avatar + ⚙ settings shortcut) and all 8 books with per-book `done/total · %`; topbar with Search, `A-`/`A+` font controls, Print/PDF, `✓ ተመሳስሏል (Synced)` / `Local Mode` pill and account avatar
+- **Collapsible sidebar (☰):** the hamburger is always visible in the topbar on desktop and mobile. On desktop it smoothly collapses/expands the sidebar (reading area takes the freed width) and the choice persists in `localStorage` (`ts_settings_v1.sidebarCollapsed`) across refreshes and chapter navigation, with scroll position preserved. On mobile it opens as a drawer over a dark backdrop, auto-closes on chapter selection/outside tap, and `Esc` closes it on any screen size (`aria-expanded`/`aria-controls` maintained)
 - **Home hero:** badge, greeting/profile card, green `ቀጥል` continue button (resumes the last-read chapter), Book 1 + book-search actions, last-read line, five-stat strip (planned/prepared/completed/bookmarks/examined) and the 8-book card grid
 - **Login/Signup:** Firebase Auth + Firestore sync when configured (`firebase-config.js`), otherwise Local Mode (progress in `localStorage`)
 - **PWA / Offline-first:** `manifest.json` + Service Worker (`sw.js`) caches the shell and all book data — works fully offline after first load
@@ -79,8 +80,11 @@ node scripts/validate.js   # 8 books / 98 chapters / 784 questions, schema + man
 ```
 
 The validator also checks every chapter has goals/terms/sections/lab, MCQ /
-scenario / troubleshooting / order exams with valid answer indexes, and that
-`index.html` + `sw.js` reference all data files. No dependencies.
+scenario / troubleshooting / order exams with valid answer indexes, that
+`index.html` + `sw.js` reference all data files, and the UI markers for the
+dark theme, sidebar progress/profile, always-visible hamburger toggle and
+its persisted collapse state, font controls, sync pill, home stats,
+last-read line and the two-tab chapter view. No dependencies.
 
 ## 🗂️ Structure
 

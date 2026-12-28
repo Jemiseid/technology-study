@@ -13,7 +13,7 @@
 </head>
 <body>
 <header class="topbar">
-  <button id="menuBtn" class="icon-btn menu-btn" aria-label="ማውጫ (Menu)">☰</button>
+  <button id="menuBtn" class="icon-btn menu-btn" aria-label="ማውጫ (Sidebar)" aria-controls="sidebar" aria-expanded="true" title="ማውጫ ክፈት / ዝጋ (Toggle sidebar)">☰</button>
   <a class="brand" href="#/home">📚 ቴክኖሎጂ ስተዲ <span>(Technology Study)</span></a>
   <div class="search-box">
     <span class="search-icon" aria-hidden="true">🔍</span>
@@ -66,7 +66,7 @@
     <div class="side-section-title">መጽሐፎች (Books)</div>
     <nav id="sidebarNav" class="sidebar-nav"></nav>
   </aside>
-  <div id="overlay" class="overlay" hidden></div>
+  <div id="overlay" class="overlay" hidden aria-hidden="true"></div>
   <main id="app" class="main"></main>
 </div>
 <footer class="footer">

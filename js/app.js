@@ -41,6 +41,10 @@
   var settings = loadSettings();
   if (!settings.theme) settings.theme = 'light';
   if (typeof settings.fontLevel !== 'number') settings.fontLevel = 1;
+  if (typeof settings.sidebarCollapsed !== 'boolean') settings.sidebarCollapsed = false;
+  var mobileSidebarOpen = false;
+  var sidebarMq = (typeof window !== 'undefined' && window.matchMedia) ? window.matchMedia('(max-width: 1024px)') : null;
+  var openSidebarBooks = {};
 
   function defaultState() {
     return { completed: {}, bookmarks: [], scores: {}, readNotes: {} };
@@ -166,9 +170,27 @@
       saveSettings(settings); applyFont();
     });
     $('printBtn').addEventListener('click', function () { window.print(); });
-    $('menuBtn').addEventListener('click', openSidebar);
+    $('menuBtn').addEventListener('click', toggleSidebar);
     $('closeSidebar').addEventListener('click', closeSidebar);
     $('overlay').addEventListener('click', closeSidebar);
+    var sidebarEl = $('sidebar');
+    if (sidebarEl) sidebarEl.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('a')) closeSidebar();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Esc') {
+        $('searchResults').hidden = true;
+        closeSidebarFromKeyboard();
+      }
+    });
+    if (sidebarMq) {
+      var onSidebarMqChange = function () {
+        if (sidebarMq.matches) mobileSidebarOpen = false;
+        applySidebarState();
+      };
+      if (sidebarMq.addEventListener) sidebarMq.addEventListener('change', onSidebarMqChange);
+      else if (sidebarMq.addListener) sidebarMq.addListener(onSidebarMqChange);
+    }
     var si = $('searchInput');
     si.addEventListener('input', function () { renderSearch(si.value); });
     si.addEventListener('focus', function () { renderSearch(si.value); });
@@ -178,8 +200,59 @@
     });
     $('year').textContent = new Date().getFullYear();
   }
-  function openSidebar() { $('sidebar').classList.add('open'); $('overlay').hidden = false; }
-  function closeSidebar() { $('sidebar').classList.remove('open'); $('overlay').hidden = true; }
+  function isMobileSidebar() { return !!(sidebarMq && sidebarMq.matches); }
+  function sidebarIsExpanded() { return isMobileSidebar() ? mobileSidebarOpen : !settings.sidebarCollapsed; }
+  function applySidebarState() {
+    var sidebar = $('sidebar');
+    if (!sidebar) return;
+    var mobile = isMobileSidebar();
+    var expanded = sidebarIsExpanded();
+    sidebar.classList.toggle('open', mobile && expanded);
+    sidebar.classList.toggle('collapsed', !mobile && !expanded);
+    var overlay = $('overlay');
+    if (overlay) overlay.hidden = !(mobile && expanded);
+    document.body.classList.toggle('sidebar-open-mobile', mobile && expanded);
+    var btn = $('menuBtn');
+    if (btn) {
+      btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      btn.title = expanded ? 'ማውጫ ዝጋ (Close sidebar)' : 'ማውጫ ክፈት (Open sidebar)';
+    }
+    sidebar.setAttribute('aria-hidden', expanded ? 'false' : 'true');
+    try { sidebar.inert = !expanded; } catch (e) {}
+  }
+  function toggleSidebar() {
+    if (isMobileSidebar()) {
+      mobileSidebarOpen = !mobileSidebarOpen;
+    } else {
+      settings.sidebarCollapsed = !settings.sidebarCollapsed;
+      saveSettings(settings);
+    }
+    applySidebarState();
+    if (isMobileSidebar() && mobileSidebarOpen) {
+      var closeBtn = $('closeSidebar');
+      if (closeBtn) closeBtn.focus({ preventScroll: true });
+    }
+  }
+  function openSidebar() {
+    if (isMobileSidebar()) mobileSidebarOpen = true;
+    else { settings.sidebarCollapsed = false; saveSettings(settings); }
+    applySidebarState();
+  }
+  function closeSidebar() {
+    /* Router/selection calls: close the mobile drawer only. The persisted
+       desktop preference is changed only by the hamburger or Esc. */
+    if (!isMobileSidebar()) return;
+    mobileSidebarOpen = false;
+    applySidebarState();
+  }
+  function closeSidebarFromKeyboard() {
+    if (!sidebarIsExpanded()) return;
+    if (isMobileSidebar()) mobileSidebarOpen = false;
+    else { settings.sidebarCollapsed = true; saveSettings(settings); }
+    applySidebarState();
+    var btn = $('menuBtn');
+    if (btn) btn.focus({ preventScroll: true });
+  }
   function getLocalUserSafe() {
     try { return JSON.parse(localStorage.getItem(LOCAL_USER_KEY)); } catch (e) { return null; }
   }
@@ -283,9 +356,11 @@
   /* ---------------- Sidebar ---------------- */
   function buildSidebar(activeBookId, activeChId) {
     updateSidebarChrome();
+    var sidebarEl = $('sidebar');
+    var savedScrollTop = sidebarEl ? sidebarEl.scrollTop : 0;
     var nav = $('sidebarNav');
     nav.innerHTML = BOOKS.map(function (book) {
-      var open = book.id === activeBookId;
+      var open = (book.id === activeBookId) || !!openSidebarBooks[book.id];
       var doneCount = bookDoneCount(book);
       var pct = bookPct(book);
       var links = book.chapters.map(function (ch, i) {
@@ -308,13 +383,19 @@
     }).join('');
     nav.querySelectorAll('.side-book-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var el = $('side-' + btn.getAttribute('data-book'));
+        var bookId = btn.getAttribute('data-book');
+        var el = $('side-' + bookId);
         if (el) {
           el.hidden = !el.hidden;
+          openSidebarBooks[bookId] = !el.hidden;
           btn.setAttribute('aria-expanded', el.hidden ? 'false' : 'true');
         }
       });
     });
+    nav.querySelectorAll('.side-chapters a').forEach(function (link) {
+      link.addEventListener('click', function () { closeSidebar(); });
+    });
+    if (sidebarEl) sidebarEl.scrollTop = savedScrollTop;
   }
 
   /* ---------------- Search ---------------- */
@@ -865,7 +946,7 @@
   }
 
   /* ---------------- Init ---------------- */
-  applyTheme(); applyFont(); bindTopbar(); updateAccountBtn();
+  applyTheme(); applyFont(); bindTopbar(); applySidebarState(); updateAccountBtn();
   window.addEventListener('hashchange', route);
   route();
   initFirebase().then(function () { updateAccountBtn(); });
